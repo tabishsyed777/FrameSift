@@ -1,0 +1,11 @@
+{
+  "frames": 144,
+  "segments": [
+    {"start": 12, "end": 36, "label": "approach"},
+    {"start": 43, "end": 78, "label": "lift"},
+    {"start": 84, "end": 104, "label": "transfer"},
+    {"start": 112, "end": 124, "label": "lower"}
+  ],
+  "offsets": [-8, -5, -2, 0, 2, 5, 8],
+  "rates_bp": [9000, 9500, 10000, 10500, 11000]
+}

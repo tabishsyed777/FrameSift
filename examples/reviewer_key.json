@@ -1,0 +1,6 @@
+[
+  {"start": 18, "end": 45, "label": "approach"},
+  {"start": 52, "end": 91, "label": "lift"},
+  {"start": 97, "end": 119, "label": "transfer"},
+  {"start": 128, "end": 141, "label": "lower"}
+]
