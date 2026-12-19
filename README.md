@@ -93,3 +93,15 @@ The reference evaluator constructs a separate dense label array using rational a
 | `framesift/__main__.py` | Automated demo, interactive reviewer and JSON report writer |
 | `examples/` | Frame-numbered video, exported annotation case and scripted reviewer's key |
 | `tests/` | Unit, CLI, concurrency and evaluation tests |
+
+---
+
+## Architecture & Repository Map
+
+```mermaid
+flowchart TD
+    root["FrameSift"]
+    root --> n0["tests/ (6 files): Automated tests"]
+    root --> n1["examples/ (3 files): Example inputs"]
+    root --> n2["framesift/ (3 files): Project file"]
+```
