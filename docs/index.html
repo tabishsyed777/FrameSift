@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrameSift · Robotics  /  Annotation review</title>
+<meta name="description" content="The label says frame 43. The gripper starts lifting at frame 52. Scrub the clip to see how timing drift changes the actions a robot learns from.">
+<link rel="canonical" href="https://tabishsyed777.github.io/FrameSift/">
+<link rel="stylesheet" href="style.css">
+<script defer src="demo.js"></script>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--accent)"/><path d="M6 12V6H13M27 6H34V13M34 27V34H27M13 34H6V27M14 20H26M20 14V26" fill="none" stroke="var(--on)" stroke-width="2.4" stroke-linecap="round"/></svg>FrameSift</div>
+<nav><a href="#guide">How it works</a><a href="#founder">Founder</a><a href="https://github.com/tabishsyed777/FrameSift">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><div class="label">Robotics  /  Annotation review</div><h1>When did the robot <em>lift?</em></h1><p class="lead">The label says frame 43. The gripper starts lifting at frame 52. Scrub the clip to see how timing drift changes the actions a robot learns from.</p>
+<a class="action" href="#demo">Review the clip ↓</a></div>
+<div class="panel" id="demo"><div class="row label"><span>Pick &amp; place</span><span>Synthetic · 12 fps</span></div>
+<video muted playsinline preload="auto" aria-label="Gripper moving a box, controlled by the frame slider"></video>
+<div class="row"><label for="frame">Frame <b id="count">52</b> / 143</label><button id="play">Play clip</button></div>
+<input id="frame" type="range" min="0" max="143" value="52">
+<div id="tracks"></div>
+<div class="buttons"><button data-frame="43">Original · 43</button><button data-frame="52">Reference · 52</button></div></div>
+</section>
+<section id="guide" class="guide" aria-label="How it works"><article><div class="label">01 / Explore</div><h2>Scrub the clip</h2><p>Each second contains 12 frames. The original labels start the lift before the gripper moves.</p></article>
+<article><div class="label">02 / Compare</div><h2>Compare both tracks</h2><p>At frame 43 the reference still says approach. At frame 52 the two tracks agree on lift.</p></article>
+<article><div class="label">03 / Interpret</div><h2>Review the evidence</h2><p>The Python reviewer narrows 35 timing hypotheses using selected frames. This player shows the supplied reference alongside the source.</p></article>
+</section>
+<section id="founder" aria-labelledby="founder-name">
+<img src="founder.jpg" width="138" height="138" loading="lazy" alt="Tabish Syed">
+<div><small>About the founder</small><h2 id="founder-name">Tabish Syed</h2>
+AI Agent Architect<br>Founder of FrameSift<br>
+<a class="mail" href="mailto:tabishsyed05@gmail.com?subject=FrameSift%20enquiry">Get in touch ↗</a></div>
+<address><a href="tel:+917875012501"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H3C2 13 11 22 21 21V16L16 14L13 16Q9 14 8 11L10 8L8 3Z"/></svg>Phone</b>+91 78750 12501</a>
+<a href="mailto:tabishsyed05@gmail.com"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H22V19H2ZM2 5L12 13L22 5"/></svg>Email</b>tabishsyed05@gmail.com</a>
+<a href="https://www.linkedin.com/in/tabish-syed-52970325b/"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9V20M4 4V5M10 20V9M10 14C10 7 20 7 20 14V20"/></svg>LinkedIn</b>tabish-syed-52970325b</a>
+</address></section>
+</main>
+<footer><span>FrameSift · Tabish Syed</span><a href="https://github.com/tabishsyed777/FrameSift#readme">Documentation ↗</a></footer>
+</body></html>

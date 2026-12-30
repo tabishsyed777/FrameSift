@@ -1,6 +1,22 @@
 # FrameSift
 
+**[Open the interactive demo ↗](https://tabishsyed777.github.io/FrameSift/)** · [Founder](https://tabishsyed777.github.io/FrameSift/#founder) · Python 3.12–3.13 and a browser demo
+
 An offline review agent for robotics action annotations. A gripper starts lifting a box at frame 52, but the annotation starts at frame 43. Is every label nine frames early, or does the discrepancy grow over the clip? FrameSift chooses frames where those explanations predict different actions and uses the reviewer's answers to propose a corrected timeline.
+
+[![FrameSift interactive website preview](preview.jpg)](https://tabishsyed777.github.io/FrameSift/)
+
+## Try it in a minute
+
+Jump to **Original · 43**, then **Reference · 52**. Watch the action labels above the two tracks change as the gripper moves. The browser compares the supplied annotation and answer key. Run the Python demo below to reproduce the adaptive review.
+
+## Run the website locally
+
+From the repository root, run the command below and open [localhost:8000](http://localhost:8000/). The demo runs in the browser without accounts, API keys or a build step.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
 
 ## Run the demo
 
@@ -94,14 +110,10 @@ The reference evaluator constructs a separate dense label array using rational a
 | `examples/` | Frame-numbered video, exported annotation case and scripted reviewer's key |
 | `tests/` | Unit, CLI, concurrency and evaluation tests |
 
----
+## Website files and publishing
 
-## Architecture & Repository Map
+The player uses a copy of [the sample clip](examples/pick_place.mp4) and the two annotation tracks from [examples](examples/). [docs/index.html](docs/index.html) contains the page, [demo.js](docs/demo.js) runs the example and [style.css](docs/style.css) defines its layout. The founder portrait is stored locally in [founder.jpg](docs/founder.jpg).
 
-```mermaid
-flowchart TD
-    root["FrameSift"]
-    root --> n0["tests/ (6 files): Automated tests"]
-    root --> n1["examples/ (3 files): Example inputs"]
-    root --> n2["framesift/ (3 files): Project file"]
-```
+GitHub Pages serves `main` from `/docs`. When changing the sample data, update the embedded demo and compare its output with the Python example before publishing.
+
+**Tabish Syed** · AI Agent Architect · [LinkedIn](https://www.linkedin.com/in/tabish-syed-52970325b/) · [Email](mailto:tabishsyed05@gmail.com)
