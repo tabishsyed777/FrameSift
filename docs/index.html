@@ -3,39 +3,387 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FrameSift · Robotics  /  Annotation review</title>
-<meta name="description" content="The label says frame 43. The gripper starts lifting at frame 52. Scrub the clip to see how timing drift changes the actions a robot learns from.">
+<title>FrameSift · Offline Active Review for Robotics Action Annotations</title>
+<meta name="description" content="FrameSift pinpoints timing drift in robotics action annotations by asking reviewers the fewest decisive frames. Interactive video comparator, live transform explorer, and in-browser adaptive review agent.">
 <link rel="canonical" href="https://tabishsyed777.github.io/FrameSift/">
 <link rel="stylesheet" href="style.css">
 <script defer src="demo.js"></script>
 </head>
 <body>
-<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--accent)"/><path d="M6 12V6H13M27 6H34V13M34 27V34H27M13 34H6V27M14 20H26M20 14V26" fill="none" stroke="var(--on)" stroke-width="2.4" stroke-linecap="round"/></svg>FrameSift</div>
-<nav><a href="#guide">How it works</a><a href="#founder">Founder</a><a href="https://github.com/tabishsyed777/FrameSift">GitHub ↗</a></nav></header>
-<main>
-<section class="hero">
-<div><div class="label">Robotics  /  Annotation review</div><h1>When did the robot <em>lift?</em></h1><p class="lead">The label says frame 43. The gripper starts lifting at frame 52. Scrub the clip to see how timing drift changes the actions a robot learns from.</p>
-<a class="action" href="#demo">Review the clip ↓</a></div>
-<div class="panel" id="demo"><div class="row label"><span>Pick &amp; place</span><span>Synthetic · 12 fps</span></div>
-<video muted playsinline preload="auto" aria-label="Gripper moving a box, controlled by the frame slider"></video>
-<div class="row"><label for="frame">Frame <b id="count">52</b> / 143</label><button id="play">Play clip</button></div>
-<input id="frame" type="range" min="0" max="143" value="52">
-<div id="tracks"></div>
-<div class="buttons"><button data-frame="43">Original · 43</button><button data-frame="52">Reference · 52</button></div></div>
-</section>
-<section id="guide" class="guide" aria-label="How it works"><article><div class="label">01 / Explore</div><h2>Scrub the clip</h2><p>Each second contains 12 frames. The original labels start the lift before the gripper moves.</p></article>
-<article><div class="label">02 / Compare</div><h2>Compare both tracks</h2><p>At frame 43 the reference still says approach. At frame 52 the two tracks agree on lift.</p></article>
-<article><div class="label">03 / Interpret</div><h2>Review the evidence</h2><p>The Python reviewer narrows 35 timing hypotheses using selected frames. This player shows the supplied reference alongside the source.</p></article>
-</section>
-<section id="founder" aria-labelledby="founder-name">
-<img src="founder.jpg" width="138" height="138" loading="lazy" alt="Tabish Syed">
-<div><small>About the founder</small><h2 id="founder-name">Tabish Syed</h2>
-AI Agent Architect<br>Founder of FrameSift<br>
-<a class="mail" href="mailto:tabishsyed05@gmail.com?subject=FrameSift%20enquiry">Get in touch ↗</a></div>
-<address><a href="tel:+917875012501"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H3C2 13 11 22 21 21V16L16 14L13 16Q9 14 8 11L10 8L8 3Z"/></svg>Phone</b>+91 78750 12501</a>
-<a href="mailto:tabishsyed05@gmail.com"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H22V19H2ZM2 5L12 13L22 5"/></svg>Email</b>tabishsyed05@gmail.com</a>
-<a href="https://www.linkedin.com/in/tabish-syed-52970325b/"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9V20M4 4V5M10 20V9M10 14C10 7 20 7 20 14V20"/></svg>LinkedIn</b>tabish-syed-52970325b</a>
-</address></section>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="#top" aria-label="FrameSift home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--accent)"/><path d="M6 12V6H13M27 6H34V13M34 27V34H27M13 34H6V27M14 20H26M20 14V26" fill="none" stroke="var(--on)" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>FrameSift</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#workbench">Workbench</a>
+      <a href="#agent">Adaptive Review</a>
+      <a href="#how">How it works</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#cli">CLI &amp; Schema</a>
+      <a href="#founder">Founder</a>
+      <a class="nav-cta" href="https://github.com/tabishsyed777/FrameSift">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="container">
+  <section class="hero">
+    <div>
+      <div class="label">Robotics · Annotation Review · Python 3.12–3.13</div>
+      <h1>When did the robot <em>lift?</em></h1>
+      <p class="lead">The annotation says frame 43, but the gripper starts lifting at frame 52. FrameSift asks a reviewer only the most informative frames to distinguish a constant shift from growing playback drift — and emits a verified, auditable timeline correction.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#workbench">Launch workbench ↓</a>
+        <a class="btn" href="#agent">Run adaptive agent</a>
+        <a class="btn btn-ghost" href="https://github.com/tabishsyed777/FrameSift#readme">Read docs ↗</a>
+      </div>
+      <div class="kpi-strip" aria-label="Measured highlights">
+        <div class="kpi"><b>35 → 1</b><small>Candidate timelines narrowed in 3 queries</small></div>
+        <div class="kpi"><b>240/240</b><small>Exact recovery on seeded synthetic clips</small></div>
+        <div class="kpi"><b>6 / 7</b><small>Median / max reviews in-grid</small></div>
+        <div class="kpi"><b>0 deps</b><small>Offline Python stdlib &amp; browser demo</small></div>
+      </div>
+    </div>
+    <figure class="media-card" style="margin:0">
+      <img src="images/hero-illustration.jpg" width="1280" height="720" alt="Stylized robotic gripper lifting a box above two parallel timeline tracks illustrating timing drift correction between frame 43 and frame 52">
+      <figcaption class="media-caption">
+        <span>Visualizing timing offset + playback-rate drift</span>
+        <span class="pill">144 frames · 12 fps</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- Workbench 1: Synchronized Video Comparator & Transform Explorer -->
+  <section id="workbench" class="section" aria-labelledby="workbench-title">
+    <div class="section-head">
+      <div>
+        <div class="label">01 / Interactive Comparator</div>
+        <h2 id="workbench-title">Frame-by-frame timeline &amp; drift explorer</h2>
+        <p>Step through the synthetic pick-and-place clip, click any action segment, and test how a global offset and playback rate transform the original annotation relative to the reference key.</p>
+      </div>
+      <span class="pill" id="agreementPill">Comparing frame 52</span>
+    </div>
+
+    <div class="workbench-grid">
+      <div class="panel">
+        <div class="row">
+          <span class="label">Pick &amp; place · Synthetic 12 fps</span>
+          <div class="btn-row">
+            <label for="speed" style="font-size:12.5px;color:var(--muted)">Speed</label>
+            <select id="speed" aria-label="Playback speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="play" disabled>Play clip</button>
+          </div>
+        </div>
+
+        <video muted playsinline preload="auto" aria-label="Gripper moving a box, controlled by the frame slider"></video>
+
+        <div class="scrubber-bar">
+          <div class="frame-readout">Frame <b id="count">52</b> / 143 &nbsp;·&nbsp; <span id="timecode">4.33s</span></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" data-step="-5" aria-label="Back 5 frames">−5</button>
+            <button type="button" class="btn btn-sm" data-step="-1" aria-label="Previous frame">−1</button>
+            <button type="button" class="btn btn-sm" data-step="1" aria-label="Next frame">+1</button>
+            <button type="button" class="btn btn-sm" data-step="5" aria-label="Forward 5 frames">+5</button>
+          </div>
+        </div>
+
+        <input id="frame" type="range" min="0" max="143" value="52" aria-label="Select frame">
+
+        <div class="btn-row" style="margin:6px 0 4px">
+          <button type="button" class="btn btn-sm" data-frame="18">Approach · 18</button>
+          <button type="button" class="btn btn-sm" data-frame="43">Original lift · 43</button>
+          <button type="button" class="btn btn-sm" data-frame="52">Reference lift · 52</button>
+          <button type="button" class="btn btn-sm" data-frame="97">Transfer · 97</button>
+          <button type="button" class="btn btn-sm" data-frame="128">Lower · 128</button>
+        </div>
+
+        <div class="tracks" id="tracks"></div>
+
+        <div class="track-legend" aria-label="Action colors">
+          <span><i class="swatch" style="background:#4a7ab5"></i>approach</span>
+          <span><i class="swatch" style="background:#6e63b8"></i>lift</span>
+          <span><i class="swatch" style="background:#2f8f83"></i>transfer</span>
+          <span><i class="swatch" style="background:#9e7741"></i>lower</span>
+          <span><i class="swatch" style="background:var(--accent)"></i>active at playhead</span>
+        </div>
+        <p style="font-size:12.5px;margin-top:10px">Tip: Use <kbd style="background:var(--paper-2);border:1px solid var(--edge);padding:1px 6px;border-radius:5px">Space</kbd> to play/pause and <kbd style="background:var(--paper-2);border:1px solid var(--edge);padding:1px 6px;border-radius:5px">←</kbd>/<kbd style="background:var(--paper-2);border:1px solid var(--edge);padding:1px 6px;border-radius:5px">→</kbd> to step frames when not focused on a control.</p>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <div>
+            <div class="label">Live projection model</div>
+            <h3 style="margin-top:4px">Transform Explorer</h3>
+          </div>
+          <button type="button" class="btn btn-sm" id="applyBest">Apply 1.10× +5</button>
+        </div>
+        <p style="font-size:14px;margin-top:8px">Adjust offset and playback rate (basis points, where <code>10000</code> = 1.00×) to see how FrameSift projects the original spans onto video frames using integer half-up rounding.</p>
+
+        <div class="control-box">
+          <div class="slider-row">
+            <label for="offsetSlider">Frame offset <span id="offsetVal">0 frames</span></label>
+            <input id="offsetSlider" type="range" min="-8" max="8" step="1" value="0">
+          </div>
+          <div class="slider-row">
+            <label for="rateSlider">Rate (basis points) <span id="rateVal">10000 bp (1.00×)</span></label>
+            <input id="rateSlider" type="range" min="9000" max="11000" step="250" value="10000">
+          </div>
+          <div class="btn-row" style="margin-top:10px">
+            <button type="button" class="btn btn-sm" id="resetTransform">Reset original (1.00× +0)</button>
+          </div>
+        </div>
+
+        <div class="match-meter" role="status" aria-live="polite">
+          <div>
+            <div style="font-size:12px;color:var(--muted)">Frame-exact agreement vs. reference</div>
+            <div id="matchDetail" style="font-size:13px;color:var(--fg)">Comparing all 144 frames</div>
+          </div>
+          <strong id="matchPct">—</strong>
+        </div>
+
+        <div class="table-wrap">
+          <table aria-label="Segment boundary comparison">
+            <thead>
+              <tr><th>Action</th><th>Original</th><th>Preview</th><th>Reference</th></tr>
+            </thead>
+            <tbody id="segmentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workbench 2: Full In-Browser Adaptive Review Agent -->
+  <section id="agent" class="section" aria-labelledby="agent-title">
+    <div class="section-head">
+      <div>
+        <div class="label">02 / Live Active Diagnosis</div>
+        <h2 id="agent-title">Run the adaptive review agent in your browser</h2>
+        <p>This JavaScript port runs the exact minimax interval planner from <code>framesift/core.py</code>. It picks the frame where surviving timelines disagree most evenly, then asks two verification checks before confirming a proposal.</p>
+      </div>
+      <div class="btn-row">
+        <label for="budgetSelect" style="font-size:13px;color:var(--muted)">Review budget</label>
+        <select id="budgetSelect" aria-label="Review budget">
+          <option value="5">5 reviews</option>
+          <option value="8">8 reviews</option>
+          <option value="12" selected>12 reviews (default)</option>
+        </select>
+        <button type="button" class="btn btn-sm" id="agentAuto">Auto-run with reference key</button>
+        <button type="button" class="btn btn-sm" id="agentReset">Restart review</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <div>
+          <span class="label" id="agentPhaseLabel">Diagnosing · Step 1</span>
+          <div style="font-size:13.5px;color:var(--muted);margin-top:4px">Surviving timelines: <b id="survivorText" style="color:var(--fg)">35 / 35</b></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="jumpRequested">Seek video to requested frame</button>
+          <button type="button" class="btn btn-sm" id="downloadReport" disabled>Download JSON report</button>
+        </div>
+      </div>
+      <div class="survivor-bar" aria-hidden="true"><div class="survivor-fill" id="survivorFill" style="width:100%"></div></div>
+
+      <div class="agent-status" id="agentStatusBox" role="status" aria-live="polite"></div>
+
+      <div id="agentControls">
+        <p style="font-size:13.5px;margin-bottom:8px">Inspect the requested frame in the video player above, then report the visible action:</p>
+        <div class="answer-buttons" id="answerButtons"></div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:20px">
+        <table aria-label="Adaptive review decision log">
+          <thead>
+            <tr><th>#</th><th>Phase</th><th>Frame</th><th>Answer</th><th>Survivors</th><th>Predictions before answer</th></tr>
+          </thead>
+          <tbody id="agentHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how" class="section" aria-labelledby="how-title">
+    <div class="section-head">
+      <div>
+        <div class="label">03 / Architecture &amp; Algorithm</div>
+        <h2 id="how-title">How FrameSift narrows 35 timelines in seconds</h2>
+        <p>Instead of asking a human to re-annotate every frame, FrameSift performs discrete active diagnosis over candidate timing transforms and requires independent verification checks before emitting a fix.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <article class="card">
+        <span class="pill">Step 01</span>
+        <h3>Enumerate &amp; group transforms</h3>
+        <p>Combines all configured offsets and rates (in basis points), projects the source segments onto video frames, merges identical neighbors, and groups transforms that yield the exact same frame-by-frame labels.</p>
+      </article>
+      <article class="card">
+        <span class="pill">Step 02</span>
+        <h3>Minimax interval selection</h3>
+        <p>Partitions the clip at every segment boundary and previously queried frame so long idle stretches need only one interval. Picks the frame minimizing worst-case survivors, breaking ties by lowest expected survivors and widest stable interior.</p>
+      </article>
+      <article class="card">
+        <span class="pill">Step 03</span>
+        <h3>Two-check confirmation</h3>
+        <p>Once one timeline survives, FrameSift requests two fresh verification frames — preferring distinct action labels and segment interiors. Both must match to release a <code>confirmed</code> proposal; any contradiction marks the case <code>inconsistent</code>.</p>
+      </article>
+    </div>
+
+    <div class="formula" aria-label="Timing projection formula">
+      <div><b>Boundary projection (integer math, half-up rounding):</b></div>
+      <div><code>mapped = clamp(0, frames, Math.floor((frame * rate_bp + 5000) / 10000) + offset)</code></div>
+      <div style="color:var(--muted);font-size:13px;margin-top:6px">Example (bundled pick-and-place clip, 1.10× &amp; +5 frames): lift <code>[43, 78)</code> → <code>[52, 91)</code></div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:22px">
+      <table aria-label="Review outcome statuses">
+        <thead>
+          <tr><th>Status</th><th>Exit code</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>confirmed</code></td><td><code>0</code></td><td>One allowed timeline survived and two fresh verification checks agreed.</td></tr>
+          <tr><td><code>inconsistent</code></td><td><code>1</code></td><td>Observed answers ruled out every allowed transform in the grid.</td></tr>
+          <tr><td><code>budget_exhausted</code></td><td><code>1</code></td><td>Review limit was reached before reaching confirmation.</td></tr>
+          <tr><td><code>insufficient_evidence</code></td><td><code>1</code></td><td>Too few informative unreviewed frames remain to confirm.</td></tr>
+          <tr><td><code>interrupted</code></td><td><code>1</code></td><td>Reviewer exited early via Ctrl-C or end of input at a prompt.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Benchmarks -->
+  <section id="benchmarks" class="section" aria-labelledby="bench-title">
+    <div class="section-head">
+      <div>
+        <div class="label">04 / Measured Evaluation</div>
+        <h2 id="bench-title">Verification results &amp; honest limits</h2>
+        <p>All figures come directly from the repository’s offline evaluation suite (<code>python3 -m tests.evaluation</code>) and 33 unit, CLI, and concurrency tests using Python’s standard library.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <article class="card">
+        <div class="label">Bundled clip grid</div>
+        <h3 style="font-size:32px;margin:8px 0 4px">35 / 35</h3>
+        <p>Exact timelines recovered across all offset/rate transforms. Median 6 reviews, maximum 7.</p>
+        <div class="bench-bar"><i style="width:100%"></i></div>
+      </article>
+      <article class="card">
+        <div class="label">Seeded synthetic suite</div>
+        <h3 style="font-size:32px;margin:8px 0 4px">240 / 240</h3>
+        <p>Exact timelines recovered under in-grid global distortions. Median 6 reviews, maximum 7.</p>
+        <div class="bench-bar"><i style="width:100%"></i></div>
+      </article>
+      <article class="card">
+        <div class="label">Single-frame anomaly probe</div>
+        <h3 style="font-size:32px;margin:8px 0 4px">5 / 144</h3>
+        <p>Contradictions caught when inserting one unexpected action. Sparse review intentionally skips unqueried frames.</p>
+        <div class="bench-bar warn"><i style="width:12%"></i></div>
+      </article>
+    </div>
+
+    <div class="card" style="margin-top:18px;border-color:rgba(255,209,102,.32)">
+      <span class="pill pill-warn">Scope &amp; Safety Notes</span>
+      <p style="margin-top:10px;font-size:14.5px">In-grid evaluations assume accurate reviewer observations and a single global rate + offset per clip. Local timing jumps, isolated mislabels, or human errors outside the inspected frames can pass sparse review. Accuracy on human-labeled production robotics video has not yet been measured.</p>
+    </div>
+  </section>
+
+  <!-- CLI & Schema -->
+  <section id="cli" class="section" aria-labelledby="cli-title">
+    <div class="section-head">
+      <div>
+        <div class="label">05 / CLI &amp; Schema</div>
+        <h2 id="cli-title">Run locally with Python 3.12–3.13</h2>
+        <p>No external packages, accounts, or API keys required. Reports are published using an exclusive hard-link write so concurrent runs never overwrite each other.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="code-card">
+        <div class="code-head">
+          <span>Quick start commands</span>
+          <button type="button" class="copy-btn" data-copy="cmd-block">Copy</button>
+        </div>
+        <pre id="cmd-block">python3 -m framesift demo
+python3 -m framesift review examples/pick_place.json --report my-review.json
+python3 -m unittest discover -v
+python3 -m tests.evaluation</pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">
+          <span>Input case JSON schema</span>
+          <button type="button" class="copy-btn" data-copy="schema-block">Copy</button>
+        </div>
+        <pre id="schema-block">{
+  "frames": 120,
+  "segments": [{"start": 10, "end": 30, "label": "grasp"}],
+  "offsets": [-4, 0, 4],
+  "rates_bp": [9500, 10000, 10500]
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" aria-labelledby="faq-title">
+    <div class="section-head">
+      <div>
+        <div class="label">06 / Questions &amp; Edge Cases</div>
+        <h2 id="faq-title">Common questions</h2>
+      </div>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Why does FrameSift use basis points for playback rate?</summary>
+        <p>Basis points (<code>10000</code> = 1.00×) keep all boundary projections in exact integer arithmetic with deterministic half-up rounding, avoiding floating-point drift between Python versions and browsers.</p>
+      </details>
+      <details>
+        <summary>What do @background, @other, and @skip mean during review?</summary>
+        <p><code>@background</code> means the mechanism is idle between labeled actions. <code>@other</code> indicates a visible action outside the case vocabulary (which eliminates incompatible timelines). <code>@skip</code> spends one review budget slot and removes that frame from consideration without discarding any candidate timeline.</p>
+      </details>
+      <details>
+        <summary>Can two different transforms produce the exact same timeline?</summary>
+        <p>Yes. After integer rounding and clipping to <code>[0, frames]</code>, multiple <code>(offset, rate_bp)</code> pairs can map to identical action spans. FrameSift groups them during search and preserves every equivalent explanation in the final JSON report.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Founder (preserved) -->
+  <section id="founder" aria-labelledby="founder-name">
+    <img src="founder.jpg" width="138" height="138" loading="lazy" alt="Tabish Syed">
+    <div>
+      <small>About the founder</small>
+      <h2 id="founder-name">Tabish Syed</h2>
+      AI Agent Architect<br>Founder of FrameSift<br>
+      <a class="mail" href="mailto:tabishsyed05@gmail.com?subject=FrameSift%20enquiry">Get in touch ↗</a>
+    </div>
+    <address>
+      <a href="tel:+917875012501"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H3C2 13 11 22 21 21V16L16 14L13 16Q9 14 8 11L10 8L8 3Z"/></svg>Phone</b>+91 78750 12501</a>
+      <a href="mailto:tabishsyed05@gmail.com"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H22V19H2ZM2 5L12 13L22 5"/></svg>Email</b>tabishsyed05@gmail.com</a>
+      <a href="https://www.linkedin.com/in/tabish-syed-52970325b/"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9V20M4 4V5M10 20V9M10 14C10 7 20 7 20 14V20"/></svg>LinkedIn</b>tabish-syed-52970325b</a>
+    </address>
+  </section>
 </main>
-<footer><span>FrameSift · Tabish Syed</span><a href="https://github.com/tabishsyed777/FrameSift#readme">Documentation ↗</a></footer>
-</body></html>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>FrameSift · Tabish Syed · Synthetic demo runs offline in browser</span>
+    <div class="footer-links">
+      <a href="https://github.com/tabishsyed777/FrameSift">Repository ↗</a>
+      <a href="https://github.com/tabishsyed777/FrameSift#readme">Documentation ↗</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
